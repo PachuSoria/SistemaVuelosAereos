@@ -67,6 +67,9 @@ namespace _460ASBLL
 
         public void EliminarPerfil_460AS(Perfil_460AS perfil)
         {
+            if (string.Equals(perfil.Codigo_460AS, "SUPERADMIN", StringComparison.OrdinalIgnoreCase))
+                throw new Exception("No se puede eliminar el perfil de sistema SUPERADMIN.");
+
             if (PerfilEnUso_460AS(perfil.Codigo_460AS))
                 throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_perfil_en_uso"));
 

@@ -9,7 +9,9 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -21,6 +23,9 @@ namespace _460ASGUI
     {
         BLL460AS_Usuario bllUsuario_460AS;
         private MenuPrincipal_460AS _menu;
+        private readonly Image _logoFondoOriginal = Properties.Resources.aviago;
+        private Bitmap? _logoFondoEscalado;
+
         public MenuPrincipal_460AS()
         {
             InitializeComponent();
@@ -28,14 +33,7 @@ namespace _460ASGUI
             //var rol = new Perfil_460AS("SUPERADMIN", "SuperAdmin");
             //bllUsuario_460AS.GuardarUsuario_460AS(new Usuario_460AS("12345678", "Agustin", "Soria", "123Agustin",
             //    "123Soria", rol, 42419672, false, true, 0, DateTime.Now, "Español"));
-            foreach (Control ctl in this.Controls)
-            {
-                if (ctl is MdiClient)
-                {
-                    ctl.BackColor = Color.LightSteelBlue;
-                    break;
-                }
-            }
+            ConfigurarFondoMdi_460AS();
             menuStrip1.BackColor = Color.SlateGray;
             //menuStrip1.ForeColor = Color.White;
             statusStrip1.BackColor = Color.DimGray;
@@ -46,6 +44,61 @@ namespace _460ASGUI
             ActualizarIdioma();
             ValidarMenuPrincipal_460AS();
 
+            this.FormClosed += (s, e) =>
+            {
+                _logoFondoEscalado?.Dispose();
+                _logoFondoOriginal.Dispose();
+            };
+        }
+
+        private void ConfigurarFondoMdi_460AS()
+        {
+            foreach (Control ctl in this.Controls)
+            {
+                if (ctl is MdiClient mdiClient)
+                {
+                    mdiClient.BackColor = Color.LightSteelBlue;
+                    typeof(Control)
+                        .GetProperty("DoubleBuffered", BindingFlags.NonPublic | BindingFlags.Instance)
+                        ?.SetValue(mdiClient, true, null);
+
+                    mdiClient.Paint += (s, e) =>
+                    {
+                        int maxAncho = Math.Min(480, (int)(mdiClient.ClientSize.Width * 0.55));
+                        int maxAlto = Math.Min(380, (int)(mdiClient.ClientSize.Height * 0.60));
+                        if (maxAncho <= 0 || maxAlto <= 0)
+                            return;
+
+                        float escala = Math.Min(
+                            (float)maxAncho / _logoFondoOriginal.Width,
+                            (float)maxAlto / _logoFondoOriginal.Height);
+
+                        int ancho = Math.Max(1, (int)(_logoFondoOriginal.Width * escala));
+                        int alto = Math.Max(1, (int)(_logoFondoOriginal.Height * escala));
+
+                        if (_logoFondoEscalado == null || _logoFondoEscalado.Width != ancho || _logoFondoEscalado.Height != alto)
+                        {
+                            _logoFondoEscalado?.Dispose();
+                            _logoFondoEscalado = new Bitmap(ancho, alto);
+                            using (Graphics g = Graphics.FromImage(_logoFondoEscalado))
+                            {
+                                g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                                g.SmoothingMode = SmoothingMode.HighQuality;
+                                g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+                                g.CompositingQuality = CompositingQuality.HighQuality;
+                                g.DrawImage(_logoFondoOriginal, 0, 0, ancho, alto);
+                            }
+                        }
+
+                        int x = (mdiClient.ClientSize.Width - ancho) / 2;
+                        int y = (mdiClient.ClientSize.Height - alto) / 2;
+                        e.Graphics.DrawImageUnscaled(_logoFondoEscalado, x, y);
+                    };
+
+                    mdiClient.Resize += (s, e) => mdiClient.Invalidate();
+                    break;
+                }
+            }
         }
 
         public void ValidarMenuPrincipal_460AS()
@@ -159,11 +212,16 @@ namespace _460ASGUI
 
         private void CerrarForm()
         {
-            foreach (Form form in this.MdiChildren)
+            foreach (Form form in this.MdiChildren.ToArray())
             {
                 if (form != _menu)
                     form.Close();
             }
+        }
+
+        public void CerrarVentanasHijas_460AS()
+        {
+            CerrarForm();
         }
 
         private void iniciarSesiónToolStripMenuItem_Click(object sender, EventArgs e)
@@ -316,86 +374,62 @@ namespace _460ASGUI
 
         private void registrarReservaToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            ReservaVuelos_460AS formReservaVuelos = new ReservaVuelos_460AS();
-            formReservaVuelos.MdiParent = this;
-            formReservaVuelos.Show();
+            AbrirForm<ReservaVuelos_460AS>();
         }
 
         private void gestionarVuelosToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            GestionVuelos_460AS formGestionVuelos = new GestionVuelos_460AS();
-            formGestionVuelos.MdiParent = this;
-            formGestionVuelos.Show();
+            AbrirForm<GestionVuelos_460AS>();
         }
 
         private void gestionarAsientosToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            GestionAsientos_460AS formGestionAsientos = new GestionAsientos_460AS();
-            formGestionAsientos.MdiParent = this;
-            formGestionAsientos.Show();
+            AbrirForm<GestionAsientos_460AS>();
         }
 
         private void gestionarClientesToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            GestionClientes_460AS formGestionClientes = new GestionClientes_460AS();
-            formGestionClientes.MdiParent = this;
-            formGestionClientes.Show();
+            AbrirForm<GestionClientes_460AS>();
         }
 
         private void gestionarPerfilesToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            GestionPerfiles_460AS formGestionPerfiles = new GestionPerfiles_460AS();
-            formGestionPerfiles.MdiParent = this;
-            formGestionPerfiles.Show();
+            AbrirForm<GestionPerfiles_460AS>();
         }
 
         private void gestionarFamiliasToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            GestionFamilias_460AS formGestionFamilias = new GestionFamilias_460AS();
-            formGestionFamilias.MdiParent = this;
-            formGestionFamilias.Show();
+            AbrirForm<GestionFamilias_460AS>();
         }
 
         private void verComprobantesToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            GestionReportes_460AS formGestionReportes = new GestionReportes_460AS();
-            formGestionReportes.MdiParent = this;
-            formGestionReportes.Show();
+            AbrirForm<GestionReportes_460AS>();
         }
 
         private void backupYRestoreToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            BackUpRestore_460AS formBackUpRestore = new BackUpRestore_460AS();
-            formBackUpRestore.MdiParent = this;
-            formBackUpRestore.Show();
+            AbrirForm<BackUpRestore_460AS>();
         }
 
         private void auditarEventosToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            AuditoriaEventos_460AS formAuditarEventos = new AuditoriaEventos_460AS();
-            formAuditarEventos.MdiParent = this;
-            formAuditarEventos.Show();
+            AbrirForm<AuditoriaEventos_460AS>();
         }
 
         private void serviciosAdicionalesToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            GestionServiciosAdicionales_460AS formGestionarServicios = new GestionServiciosAdicionales_460AS();
-            formGestionarServicios.MdiParent = this;
-            formGestionarServicios.Show();
+            AbrirForm<GestionServiciosAdicionales_460AS>();
         }
 
         private void auditoriaDeCambiosToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            AuditoriaCambios_460AS auditoriaCambios_460AS = new AuditoriaCambios_460AS();
-            auditoriaCambios_460AS.MdiParent = this;
-            auditoriaCambios_460AS.Show();
+            AbrirForm<AuditoriaCambios_460AS>();
         }
 
         private void comprobantesServiciosToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            GestionPagoServicios_460AS gestionPagoServicios_460AS = new GestionPagoServicios_460AS();
-            gestionPagoServicios_460AS.MdiParent = this;
-            gestionPagoServicios_460AS.Show();
+            AbrirForm<GestionPagoServicios_460AS>();
         }
 
         private void ayudaToolStripMenuItem_Click(object sender, EventArgs e)

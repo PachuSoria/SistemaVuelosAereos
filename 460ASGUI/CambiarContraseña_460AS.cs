@@ -23,7 +23,7 @@ namespace _460ASGUI
         {
             InitializeComponent();
             bllUsuario_460AS = new BLL460AS_Usuario();
-            _loginUsuarioActual = SessionManager_460AS.Instancia.Usuario.Login_460AS;
+            _loginUsuarioActual = SessionManager_460AS.Instancia.Usuario?.Login_460AS ?? string.Empty;
             _menuPrincipal = menuPrincipal;
             textBox1.PasswordChar = '*';
             textBox2.PasswordChar = '*';
@@ -80,7 +80,8 @@ namespace _460ASGUI
                     this.DialogResult = DialogResult.OK;
                     this.Close();
                     bllUsuario_460AS.Logout_460AS();
-                    _menuPrincipal.ValidarMenuPrincipal_460AS();
+                    _menuPrincipal?.ValidarMenuPrincipal_460AS();
+                    _menuPrincipal?.CerrarVentanasHijas_460AS();
                 }
                 else
                 {

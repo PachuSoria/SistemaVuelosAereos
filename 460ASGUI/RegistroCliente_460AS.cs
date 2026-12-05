@@ -42,20 +42,20 @@ namespace _460ASGUI
         {
             try
             {
-                if (textBox1.Text.Length == 0) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_dni_vacio"));
-                string dni = textBox1.Text;
+                string dni = textBox1.Text.Trim();
+                if (string.IsNullOrWhiteSpace(dni)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_dni_vacio"));
                 if (!Regex.IsMatch(dni, @"^[0-9]{8}$")) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_dni_invalido"));
                 if (bllCliente_460AS.ObtenerClientes_460AS().Any(x => x.DNI_460AS == dni)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_dni_repetido"));
-                if (textBox2.Text.Length == 0) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_nombre_vacio"));
-                string nombre = textBox2.Text;
-                if (textBox3.Text.Length == 0) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_apellido_vacio"));
-                string apellido = textBox3.Text;
-                if (textBox4.Text.Length == 0) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_telefono_vacio"));
+                string nombre = textBox2.Text.Trim();
+                if (string.IsNullOrWhiteSpace(nombre)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_nombre_vacio"));
+                string apellido = textBox3.Text.Trim();
+                if (string.IsNullOrWhiteSpace(apellido)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_apellido_vacio"));
+                if (string.IsNullOrWhiteSpace(textBox4.Text)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_telefono_vacio"));
                 string tel = Regex.Replace(textBox4.Text, @"\D", "");
-                if (tel.Length > 8 || tel.Length < 8 || !int.TryParse(tel, out int telefono)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_telefono_invalido"));
+                if (tel.Length != 8 || !int.TryParse(tel, out int telefono)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_telefono_invalido"));
                 DateTime fechaNacimiento = dateTimePicker1.Value;
-                if (textBox5.Text.Length == 0) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_pasaporte_vacio"));
-                string nroPasaporte = textBox5.Text;
+                string nroPasaporte = textBox5.Text.Trim();
+                if (string.IsNullOrWhiteSpace(nroPasaporte)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_pasaporte_vacio"));
                 if (!Regex.IsMatch(nroPasaporte, @"^[0-9]{10}$")) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_pasaporte_invalido"));
                 if (bllCliente_460AS.ObtenerClientes_460AS().Any(c => c.NroPasaporte_460AS == Cifrado_460AS.EncriptarPasaporteAES_460AS(nroPasaporte)))
                     throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_pasaporte_repetido"));

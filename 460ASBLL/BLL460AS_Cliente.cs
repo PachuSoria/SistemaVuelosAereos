@@ -22,6 +22,9 @@ namespace _460ASBLL
 
         public void GuardarCliente_460AS(Cliente_460AS cliente)
         {
+            if (_clienteDAL.ExisteDNI_460AS(cliente.DNI_460AS))
+                throw new Exception("Ya existe un cliente registrado con ese DNI (incluso en historial/baja).");
+
             cliente.NroPasaporte_460AS = Cifrado_460AS.EncriptarPasaporteAES_460AS(cliente.NroPasaporte_460AS);
             var ultimo = _eventoBLL.ObtenerUltimo_460AS();
             _clienteDAL.GuardarCliente_460AS(cliente);
@@ -36,6 +39,7 @@ namespace _460ASBLL
 
         public void ActualizarCliente_460AS(Cliente_460AS cliente)
         {
+            cliente.NroPasaporte_460AS = Cifrado_460AS.EncriptarPasaporteAES_460AS(cliente.NroPasaporte_460AS);
             _clienteDAL.ActualizarCliente_460AS(cliente);
             var ultimo = _eventoBLL.ObtenerUltimo_460AS();
             var ev = Evento_460AS.GenerarEvento_460AS(ultimo, 2, "Clientes",$"Modificacion de cliente: {cliente.DNI_460AS}");

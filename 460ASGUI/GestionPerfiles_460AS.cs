@@ -117,10 +117,14 @@ namespace _460ASGUI
         {
             try
             {
-                Perfil_460AS nuevo = new Perfil_460AS(textBox1.Text.Trim(), textBox2.Text.Trim());
-                if (textBox1.Text.Length == 0) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_codperfil_vacio"));
-                if (textBox2.Text.Length == 0) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_nombreperfil_vacio"));
+                string codigo = textBox1.Text.Trim();
+                string nombre = textBox2.Text.Trim();
+                if (string.IsNullOrWhiteSpace(codigo)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_codperfil_vacio"));
+                if (string.IsNullOrWhiteSpace(nombre)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_nombreperfil_vacio"));
+                Perfil_460AS nuevo = new Perfil_460AS(codigo, nombre);
                 bllPerfil.GuardarPerfil_460AS(nuevo);
+                textBox1.Clear();
+                textBox2.Clear();
                 CargarPerfiles();
             }
             catch (Exception ex) 
@@ -165,11 +169,14 @@ namespace _460ASGUI
                 if (treeView1.SelectedNode == null || treeView1.SelectedNode.Level != 0)
                     throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_seleccione_perfil_arbol"));
 
-                string codPerfil = treeView1.SelectedNode.Tag.ToString();
+                string codPerfil = treeView1.SelectedNode.Tag?.ToString();
+                if (string.IsNullOrWhiteSpace(codPerfil))
+                    throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_seleccione_perfil_arbol"));
 
                 bllPerfil.AgregarFamiliaAPerfil_460AS(codPerfil, familiaSeleccionada.Codigo_460AS);
 
-                familiaSeleccionada = null; 
+                familiaSeleccionada = null;
+                label7.Text = string.Empty;
                 CargarPerfiles();
             }
             catch (Exception ex)
@@ -185,8 +192,10 @@ namespace _460ASGUI
                 if (treeView1.SelectedNode == null || treeView1.SelectedNode.Level != 0)
                     throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_seleccione_perfil"));
 
-                string codPerfil = treeView1.SelectedNode.Tag.ToString();
-                Perfil_460AS perfil = new Perfil_460AS(codPerfil, textBox2.Text.Trim());
+                string codPerfil = treeView1.SelectedNode.Tag?.ToString();
+                if (string.IsNullOrWhiteSpace(codPerfil))
+                    throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_seleccione_perfil"));
+                Perfil_460AS perfil = new Perfil_460AS(codPerfil, treeView1.SelectedNode.Text);
                 bllPerfil.EliminarPerfil_460AS(perfil);
                 CargarPerfiles();
             }
@@ -203,7 +212,11 @@ namespace _460ASGUI
                 if (treeView1.SelectedNode == null || treeView1.SelectedNode.Level != 1)
                     throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_seleccione_familia_o_permiso"));
 
-                string codPerfil = treeView1.SelectedNode.Parent.Tag.ToString();
+                string codPerfil = treeView1.SelectedNode.Parent?.Tag?.ToString();
+                if (string.IsNullOrWhiteSpace(codPerfil))
+                    throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_seleccione_familia_o_permiso"));
+                if (string.Equals(codPerfil, "SUPERADMIN", StringComparison.OrdinalIgnoreCase))
+                    throw new Exception("No se pueden quitar permisos ni familias del perfil SUPERADMIN.");
                 var tag = treeView1.SelectedNode.Tag;
 
                 if (tag is Familia_460AS fam)

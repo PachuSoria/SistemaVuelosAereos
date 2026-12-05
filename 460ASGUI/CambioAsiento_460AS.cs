@@ -35,6 +35,11 @@ namespace _460ASGUI
             bllAsiento_460AS = new BLL460AS_Asiento();
             codVueloSeleccionado = codVuelo;
             codReservaSeleccionada = codReserva;
+            dataGridView1.ReadOnly = true;
+            dataGridView1.AllowUserToAddRows = false;
+            dataGridView1.AllowUserToDeleteRows = false;
+            dataGridView1.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dataGridView1.MultiSelect = false;
             radioButton1.Checked = true;
             asientosSeleccionados = new List<Asiento_460AS>();
             IdiomaManager_460AS.Instancia.RegistrarObserver(this);
@@ -56,12 +61,13 @@ namespace _460ASGUI
                 if (dataGridView1.SelectedRows.Count == 0)
                     throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_seleccionar_cambio_asiento"));
 
-                string numAsientoNuevo = dataGridView1.SelectedRows[0].Cells[0].Value.ToString();
-                var asientoNuevo = asientosDisponibles.FirstOrDefault(a => a.NumAsiento_460AS == numAsientoNuevo);
+                string numAsientoNuevo = dataGridView1.SelectedRows[0].Cells[0].Value?.ToString();
+                var asientoNuevo = asientosDisponibles?.FirstOrDefault(a => a.NumAsiento_460AS == numAsientoNuevo);
                 if (asientoNuevo == null)
                     throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_asiento_invalido"));
 
-                var asientoViejo = (Asiento_460AS)comboBox1.SelectedItem;
+                if (comboBox1.SelectedItem is not Asiento_460AS asientoViejo)
+                    throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_seleccionar_asiento"));
 
                 if (!asientoNuevo.Disponible_460AS)
                     throw new Exception(string.Format(IdiomaManager_460AS.Instancia.Traducir("msg_asiento_ocupado"), numAsientoNuevo));
@@ -141,7 +147,9 @@ namespace _460ASGUI
 
                 foreach (var kvp in cambiosPendientes)
                 {
-                    var asientoViejo = asientosActuales.First(a => a.NumAsiento_460AS == kvp.Key);
+                    var asientoViejo = asientosActuales?.FirstOrDefault(a => a.NumAsiento_460AS == kvp.Key);
+                    if (asientoViejo == null)
+                        throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_asiento_invalido"));
                     var asientoNuevo = kvp.Value;
 
                     decimal precio = asientoNuevo.Tipo_460AS == TipoAsiento_460AS.VIP ? 100 : 50;
@@ -187,10 +195,11 @@ namespace _460ASGUI
                 cambiosPendientes.Clear();
                 asientosSeleccionados.Clear();
                 listBox1.Items.Clear();
+                button4.Enabled = false;
                 if (comboBox1.Items.Count > 0)
                     comboBox1.SelectedIndex = 0;
                 else
-                    comboBox1.SelectedIndex = -1;;
+                    comboBox1.SelectedIndex = -1;
             }
             catch (Exception ex)
             {

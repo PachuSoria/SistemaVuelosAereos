@@ -19,7 +19,6 @@ namespace _460ASGUI
             InitializeComponent();
             checkedListBox1.CheckOnClick = false;
             checkedListBox1.SelectionMode = SelectionMode.One;
-            checkedListBox1.MouseUp += checkedListBox1_MouseUp;
             CargarComidas();
             IdiomaManager_460AS.Instancia.RegistrarObserver(this);
             ActualizarIdioma();

@@ -42,6 +42,9 @@ namespace _460ASBLL
 
         public void EliminarVuelo_460AS(string codVuelo)
         {
+            if (_vueloDAL.TieneAsientosOReservas_460AS(codVuelo))
+                throw new Exception("No se puede eliminar el vuelo porque tiene asientos o reservas asociadas.");
+
             _vueloDAL.EliminarVuelo_460AS(codVuelo);
             var ultimo = _eventoBLL.ObtenerUltimo_460AS();
             var ev = Evento_460AS.GenerarEvento_460AS(ultimo, 3, "Vuelos", $"Eliminacion de vuelo: {codVuelo}");

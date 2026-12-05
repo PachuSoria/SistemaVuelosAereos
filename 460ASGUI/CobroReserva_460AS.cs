@@ -63,18 +63,19 @@ namespace _460ASGUI
                 {
                     throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_fecha_vencimiento_invalida"));
                 }
-                if (string.IsNullOrWhiteSpace(comboBox1.Text)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_pago_vacio"));
-                string tipoPago = ((KeyValuePair<string, string>)comboBox1.SelectedItem).Key;
-                if (textBox1.Text.Length == 0) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_num_tarjeta_vacio"));
-                string nroTarj = textBox1.Text;
+                if (comboBox1.SelectedItem is not KeyValuePair<string, string> pagoSel) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_pago_vacio"));
+                string tipoPago = pagoSel.Key;
+                string nroTarj = textBox1.Text.Trim();
+                if (string.IsNullOrWhiteSpace(nroTarj)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_num_tarjeta_vacio"));
                 if (!Regex.IsMatch(nroTarj, @"^[0-9]{10}$")) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_num_tarjeta_invalido"));
-                if (textBox2.Text.Length == 0) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_nombretit_vacio"));
-                string nombre = textBox2.Text;
-                if (textBox3.Text.Length == 0) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_apellidotit_vacio"));
-                string apellido = textBox3.Text;
-                if (textBox4.Text.Length == 0) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_cvv_vacio"));
-                if (textBox4.Text.Length != 3) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_cvv_invalido"));
-                int cvv = Convert.ToInt32(textBox4.Text);
+                string nombre = textBox2.Text.Trim();
+                if (string.IsNullOrWhiteSpace(nombre)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_nombretit_vacio"));
+                string apellido = textBox3.Text.Trim();
+                if (string.IsNullOrWhiteSpace(apellido)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_apellidotit_vacio"));
+                string cvvTexto = textBox4.Text.Trim();
+                if (string.IsNullOrWhiteSpace(cvvTexto)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_cvv_vacio"));
+                if (!Regex.IsMatch(cvvTexto, @"^[0-9]{3}$")) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_cvv_invalido"));
+                int cvv = int.Parse(cvvTexto);
                 BLL460AS_Reserva bllReserva_460AS = new BLL460AS_Reserva();
                 bllReserva_460AS.AgregarReserva_460AS(reservaActual);
                 DateTime fechaPago = DateTime.Now;

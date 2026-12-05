@@ -136,7 +136,9 @@ namespace _460ASDAL
 
                 try
                 {
-                    string disableTrigger = "DISABLE TRIGGER TR_Cliente_Update_460AS ON CLIENTE_460AS;";
+                    string disableTrigger = @"
+                        IF EXISTS (SELECT 1 FROM sys.triggers WHERE name = 'TR_Cliente_Update_460AS' AND parent_id = OBJECT_ID('dbo.CLIENTE_460AS'))
+                            DISABLE TRIGGER TR_Cliente_Update_460AS ON CLIENTE_460AS;";
                     using (SqlCommand cmd = new SqlCommand(disableTrigger, conexion, transaccion))
                         cmd.ExecuteNonQuery();
 
@@ -176,7 +178,9 @@ namespace _460ASDAL
                         cmd.ExecuteNonQuery();
                     }
 
-                    string enableTrigger = "ENABLE TRIGGER TR_Cliente_Update_460AS ON CLIENTE_460AS;";
+                    string enableTrigger = @"
+                        IF EXISTS (SELECT 1 FROM sys.triggers WHERE name = 'TR_Cliente_Update_460AS' AND parent_id = OBJECT_ID('dbo.CLIENTE_460AS'))
+                            ENABLE TRIGGER TR_Cliente_Update_460AS ON CLIENTE_460AS;";
                     using (SqlCommand cmd = new SqlCommand(enableTrigger, conexion, transaccion))
                         cmd.ExecuteNonQuery();
 

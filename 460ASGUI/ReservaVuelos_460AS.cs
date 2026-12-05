@@ -32,6 +32,9 @@ namespace _460ASGUI
             bllVuelo_460AS = new BLL460AS_Vuelo();
             bllReserva_460AS = new BLL460AS_Reserva();
             dataGridView1.DataSource = null;
+            dataGridView1.ReadOnly = true;
+            dataGridView1.AllowUserToAddRows = false;
+            dataGridView1.AllowUserToDeleteRows = false;
             panel1.Enabled = false;
             groupBox1.Enabled = false;
             button3.Enabled = false;
@@ -45,9 +48,11 @@ namespace _460ASGUI
         {
             try
             {
-                if (dataGridView1.Rows.Count == 0) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_vuelo_vacio"));
-                string codVuelo = dataGridView1.SelectedRows[0].Cells[0].Value.ToString();
+                if (dataGridView1.Rows.Count == 0 || dataGridView1.SelectedRows.Count == 0) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_vuelo_vacio"));
+                string codVuelo = dataGridView1.SelectedRows[0].Cells[0].Value?.ToString();
+                if (string.IsNullOrWhiteSpace(codVuelo)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_vuelo_vacio"));
                 vueloSeleccionado = bllVuelo_460AS.ObtenerVuelos_460AS().FirstOrDefault(v => v.CodVuelo_460AS == codVuelo);
+                if (vueloSeleccionado == null) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_vuelo_vacio"));
                 SeleccionAsiento_460AS formAsientos = new SeleccionAsiento_460AS(codVuelo);
                 if (formAsientos.ShowDialog() == DialogResult.OK)
                 {
@@ -78,6 +83,9 @@ namespace _460ASGUI
         {
             try
             {
+                if (clienteActual == null || vueloSeleccionado == null || asientosSeleccionados == null || asientosSeleccionados.Count == 0)
+                    throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_no_asientos"));
+
                 string codReserva = bllReserva_460AS.GenerarCodigoReservaUnico_460AS();
                 Reserva_460AS reserva = new Reserva_460AS(
                     codReserva,
@@ -102,12 +110,12 @@ namespace _460ASGUI
         {
             try
             {
-                if (textBox1.Text.Length == 0) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_dni_vacio"));
-                string dni = textBox1.Text;
-                if (textBox2.Text.Length == 0) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_nombre_vacio"));
-                string nombre = textBox2.Text;
-                if (textBox3.Text.Length == 0) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_apellido_vacio"));
-                string apellido = textBox3.Text;
+                string dni = textBox1.Text.Trim();
+                if (string.IsNullOrWhiteSpace(dni)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_dni_vacio"));
+                string nombre = textBox2.Text.Trim();
+                if (string.IsNullOrWhiteSpace(nombre)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_nombre_vacio"));
+                string apellido = textBox3.Text.Trim();
+                if (string.IsNullOrWhiteSpace(apellido)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_apellido_vacio"));
                 var clienteExistentePorDNI = bllCliente_460AS.ObtenerClientes_460AS().FirstOrDefault(c => c.DNI_460AS == dni);
                 if (clienteExistentePorDNI != null &&
                     (!clienteExistentePorDNI.Nombre_460AS.Equals(nombre, StringComparison.OrdinalIgnoreCase) ||
@@ -233,12 +241,15 @@ namespace _460ASGUI
             button3.Text = IdiomaManager_460AS.Instancia.Traducir("boton_pagar");
             button4.Text = IdiomaManager_460AS.Instancia.Traducir("boton_ingresar");
 
+            int idxAnterior = comboBox1.SelectedIndex;
             comboBox1.Items.Clear();
             comboBox1.Items.Add(IdiomaManager_460AS.Instancia.Traducir("Brasil"));
             comboBox1.Items.Add(IdiomaManager_460AS.Instancia.Traducir("España"));
             comboBox1.Items.Add(IdiomaManager_460AS.Instancia.Traducir("Estados Unidos"));
             comboBox1.Items.Add(IdiomaManager_460AS.Instancia.Traducir("Uruguay"));
             comboBox1.Items.Add(IdiomaManager_460AS.Instancia.Traducir("Todos"));
+            if (idxAnterior >= 0 && idxAnterior < comboBox1.Items.Count)
+                comboBox1.SelectedIndex = idxAnterior;
 
             groupBox1.Text = IdiomaManager_460AS.Instancia.Traducir("group_resumen");
         }

@@ -29,6 +29,9 @@ namespace _460ASGUI
             dataGridView1.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dataGridView1.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dataGridView1.MultiSelect = false;
+            dataGridView1.ReadOnly = true;
+            dataGridView1.AllowUserToAddRows = false;
+            dataGridView1.AllowUserToDeleteRows = false;
             CargarComboBoxPerfiles_460AS();
             ActualizarGrillas_460AS();
             this.MinimumSize = new Size(1000, 700);
@@ -98,10 +101,10 @@ namespace _460ASGUI
             TraducirEncabezadosGrilla();
             foreach (DataGridViewRow row in dataGridView1.Rows)
             {
-                string dni = row.Cells[0].Value.ToString();
+                string dni = row.Cells[0].Value?.ToString() ?? string.Empty;
                 var usuario = ListaUsuarios.FirstOrDefault(x => x.DNI_460AS == dni);
                 if (usuario != null && usuario.Bloqueado_460AS) row.DefaultCellStyle.BackColor = Color.Salmon;
-                else if (usuario.Activo_460AS == false) row.DefaultCellStyle.BackColor = Color.Gray;
+                else if (usuario != null && usuario.Activo_460AS == false) row.DefaultCellStyle.BackColor = Color.Gray;
                 if (dataGridView1.Rows.Count > 0) dataGridView1.ClearSelection();
             }
         }
@@ -148,6 +151,7 @@ namespace _460ASGUI
             button6.Enabled = false;
             button7.Enabled = true;
             ActualizarIdioma();
+            dataGridView1_SelectionChanged(sender, e);
         }
 
         private void button3_Click(object sender, EventArgs e)
@@ -156,17 +160,18 @@ namespace _460ASGUI
             {
                 if (estadoActual == FormEstado_460AS.Añadir)
                 {
-                    if (textBox1.Text.Length == 0) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_dni_vacio"));
-                    string dni = textBox1.Text;
+                    string dni = textBox1.Text.Trim();
+                    if (string.IsNullOrWhiteSpace(dni)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_dni_vacio"));
                     if (!Regex.IsMatch(dni, @"^[0-9]{8}$")) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_dni_invalido"));
-                    if (bllUsuario_460AS.ObtenerUsuarios460AS().Any(x => x.DNI_460AS == dni)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_dni_repetido"));
-                    if (textBox2.Text.Length == 0) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_nombre_vacio"));
-                    string nombre = textBox2.Text;
-                    if (textBox3.Text.Length == 0) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_apellido_vacio"));
-                    string apellido = textBox3.Text;
-                    if (textBox4.Text.Length == 0) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_telefono_vacio"));
+                    var usuariosExistentes = bllUsuario_460AS.ObtenerUsuarios460AS();
+                    if (usuariosExistentes.Any(x => x.DNI_460AS == dni)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_dni_repetido"));
+                    string nombre = textBox2.Text.Trim();
+                    if (string.IsNullOrWhiteSpace(nombre)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_nombre_vacio"));
+                    string apellido = textBox3.Text.Trim();
+                    if (string.IsNullOrWhiteSpace(apellido)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_apellido_vacio"));
+                    if (string.IsNullOrWhiteSpace(textBox4.Text)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_telefono_vacio"));
                     string tel = Regex.Replace(textBox4.Text, @"\D", "");
-                    if (tel.Length > 8 || tel.Length < 8 || !int.TryParse(tel, out int telefono))
+                    if (tel.Length != 8 || !int.TryParse(tel, out int telefono))
                         throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_telefono_invalido"));
                     if (string.IsNullOrWhiteSpace(comboBox1.Text))
                         throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_rol_no_seleccionado"));
@@ -176,6 +181,8 @@ namespace _460ASGUI
                     if (rol == null) throw new Exception("Rol no válido");
                     string dniPrefijo = dni.Substring(0, 3);
                     string login = $"{dniPrefijo}{nombre}";
+                    if (usuariosExistentes.Any(x => x.Login_460AS.Equals(login, StringComparison.OrdinalIgnoreCase)))
+                        throw new Exception($"Ya existe un usuario con el nombre de acceso '{login}'.");
                     string password = $"{dniPrefijo}{apellido}";
                     bllUsuario_460AS.GuardarUsuario_460AS(new Usuario_460AS(dni, nombre, apellido, login, password, rol, telefono, false, true, 0, DateTime.Now, "Español"));
                     textBox1.Clear(); textBox2.Clear(); textBox3.Clear(); textBox4.Clear();
@@ -183,15 +190,18 @@ namespace _460ASGUI
                 else if (estadoActual == FormEstado_460AS.Modificar)
                 {
                     if (dataGridView1.SelectedRows.Count == 0) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_usuario_no_seleccionado"));
-                    var user = dataGridView1.SelectedRows[0].Cells[0].Value.ToString();
+                    var user = dataGridView1.SelectedRows[0].Cells[0].Value?.ToString();
                     Usuario_460AS u = bllUsuario_460AS.ObtenerUsuarios460AS().FirstOrDefault(u => u.DNI_460AS == user);
-                    if (textBox2.Text.Length == 0) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_nombre_vacio"));
-                    u.Nombre_460AS = textBox2.Text;
-                    if (textBox3.Text.Length == 0) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_apellido_vacio"));
-                    u.Apellido_460AS = textBox3.Text;
-                    if (textBox4.Text.Length == 0) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_telefono_vacio"));
+                    if (u == null) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_usuario_no_seleccionado"));
+                    string nombre = textBox2.Text.Trim();
+                    if (string.IsNullOrWhiteSpace(nombre)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_nombre_vacio"));
+                    u.Nombre_460AS = nombre;
+                    string apellido = textBox3.Text.Trim();
+                    if (string.IsNullOrWhiteSpace(apellido)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_apellido_vacio"));
+                    u.Apellido_460AS = apellido;
+                    if (string.IsNullOrWhiteSpace(textBox4.Text)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_telefono_vacio"));
                     string tel = Regex.Replace(textBox4.Text, @"\D", "");
-                    if (tel.Length > 8 || tel.Length < 8 || !int.TryParse(tel, out int telefono))
+                    if (tel.Length != 8 || !int.TryParse(tel, out int telefono))
                         throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_telefono_invalido"));
                     u.Telefono_460AS = telefono;
                     Perfil_460AS rol = bllPerfil_460AS.ObtenerTodas_460AS()
@@ -207,16 +217,24 @@ namespace _460ASGUI
                 else if (estadoActual == FormEstado_460AS.Desbloquear)
                 {
                     if (dataGridView1.SelectedRows.Count == 0) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_usuario_no_seleccionado"));
-                    Usuario_460AS user = bllUsuario_460AS.ObtenerUsuarios460AS().FirstOrDefault(u => u.DNI_460AS == dataGridView1.SelectedRows[0].Cells[0].Value.ToString());
+                    string dniSel = dataGridView1.SelectedRows[0].Cells[0].Value?.ToString();
+                    Usuario_460AS user = bllUsuario_460AS.ObtenerUsuarios460AS().FirstOrDefault(u => u.DNI_460AS == dniSel);
+                    if (user == null) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_usuario_no_seleccionado"));
                     if (user.Bloqueado_460AS) bllUsuario_460AS.Desbloquear_460AS(user);
                     else throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_usuario_no_bloqueado"));
                 }
                 else if (estadoActual == FormEstado_460AS.Activado)
                 {
                     if (dataGridView1.SelectedRows.Count == 0) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_usuario_no_seleccionado"));
-                    Usuario_460AS user = bllUsuario_460AS.ObtenerUsuarios460AS().FirstOrDefault(u => u.DNI_460AS == dataGridView1.SelectedRows[0].Cells[0].Value.ToString());
+                    string dniSel = dataGridView1.SelectedRows[0].Cells[0].Value?.ToString();
+                    Usuario_460AS user = bllUsuario_460AS.ObtenerUsuarios460AS().FirstOrDefault(u => u.DNI_460AS == dniSel);
+                    if (user == null) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_usuario_no_seleccionado"));
                     if (user.Activo_460AS)
                     {
+                        if (_460ASServicios.Singleton.SessionManager_460AS.Instancia.Usuario != null &&
+                            user.DNI_460AS == _460ASServicios.Singleton.SessionManager_460AS.Instancia.Usuario.DNI_460AS)
+                            throw new Exception("No puede desactivar su propio usuario en sesión.");
+
                         string mensaje = string.Format(IdiomaManager_460AS.Instancia.Traducir("msg_ex_confirmar_desactivacion"), user.Nombre_460AS, user.Apellido_460AS);
                         string titulo = IdiomaManager_460AS.Instancia.Traducir("msg_titulo_confirmacion_desactivacion");
                         DialogResult resultado = MessageBox.Show(mensaje, titulo, MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
@@ -239,6 +257,7 @@ namespace _460ASGUI
         private void button4_Click(object sender, EventArgs e)
         {
             textBox1.Clear(); textBox2.Clear(); textBox3.Clear(); textBox4.Clear();
+            comboBox1.SelectedIndex = -1;
             label1.Enabled = false;
             label2.Enabled = false;
             label3.Enabled = false;
@@ -251,6 +270,8 @@ namespace _460ASGUI
             comboBox1.Enabled = false;
             button1.Enabled = true;
             button2.Enabled = true;
+            button3.Enabled = false;
+            button4.Enabled = false;
             button5.Enabled = true;
             button6.Enabled = true;
             button7.Enabled = true;

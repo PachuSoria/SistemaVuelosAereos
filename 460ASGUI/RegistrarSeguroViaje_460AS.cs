@@ -29,10 +29,10 @@ namespace _460ASGUI
             InitializeComponent();
             fechaSalidaVuelo = fechaSalida;
             var fechaMinima = fechaSalidaVuelo.AddDays(7);
-            dateTimePicker1.Value = DateTime.Today > fechaMinima ? DateTime.Today : fechaMinima;
+            if (fechaMinima < dateTimePicker1.MinDate)
+                fechaMinima = dateTimePicker1.MinDate;
             dateTimePicker1.MinDate = fechaMinima;
             dateTimePicker1.Value = fechaMinima;
-            radioButton1.CheckedChanged += radioButton1_CheckedChanged;
             radioButton2.CheckedChanged += radioButton1_CheckedChanged;
             radioButton3.CheckedChanged += radioButton1_CheckedChanged;
             IdiomaManager_460AS.Instancia.RegistrarObserver(this);

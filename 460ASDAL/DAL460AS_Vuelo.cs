@@ -102,6 +102,23 @@ namespace _460ASDAL
             }
         }
 
+        public bool TieneAsientosOReservas_460AS(string codVuelo)
+        {
+            using (SqlConnection conexion = new SqlConnection(cx))
+            {
+                conexion.Open();
+                string consulta = @"
+                    SELECT
+                        (SELECT COUNT(*) FROM ASIENTO_460AS WHERE CodVuelo_460AS = @CodVuelo_460AS) +
+                        (SELECT COUNT(*) FROM RESERVA_460AS WHERE CodVuelo_460AS = @CodVuelo_460AS)";
+                using (SqlCommand cmd = new SqlCommand(consulta, conexion))
+                {
+                    cmd.Parameters.AddWithValue("@CodVuelo_460AS", codVuelo);
+                    return (int)cmd.ExecuteScalar() > 0;
+                }
+            }
+        }
+
         public Vuelo_460AS ObtenerVueloPorCodigo_460AS(string codVuelo)
         {
             using (SqlConnection conexion = new SqlConnection(cx))

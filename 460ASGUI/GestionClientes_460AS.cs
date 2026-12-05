@@ -24,17 +24,18 @@ namespace _460ASGUI
         public GestionClientes_460AS()
         {
             InitializeComponent();
-            dataGridView1.SelectionChanged += dataGridView1_SelectionChanged;
             bllCliente_460AS = new BLL460AS_Cliente();
             bllSerializar = new BLL460AS_Serializar();
             dataGridView1.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dataGridView1.MultiSelect = false;
+            dataGridView1.ReadOnly = true;
+            dataGridView1.AllowUserToAddRows = false;
+            dataGridView1.AllowUserToDeleteRows = false;
             label8.Text = "Modo Consulta";
             ActualizarClientes();
             IdiomaManager_460AS.Instancia.RegistrarObserver(this);
             ActualizarIdioma();
             HabilitarCampos(false);
-            checkBox1.CheckedChanged += checkBox1_CheckedChanged;
             ConfigurarSeleccionDataGrid();
             dataGridView1.DataBindingComplete += (s, e) =>
             {
@@ -60,8 +61,8 @@ namespace _460ASGUI
             textBox5.Enabled = habilitar;
             dateTimePicker1.Enabled = habilitar;
 
-            button4.Enabled = true;
-            button5.Enabled = true;
+            button4.Enabled = habilitar;
+            button5.Enabled = habilitar;
 
             button1.Enabled = !habilitar;
             button2.Enabled = !habilitar;
@@ -103,15 +104,26 @@ namespace _460ASGUI
 
         private void button2_Click(object sender, EventArgs e)
         {
+            if (mostrandoDesdeXML)
+            {
+                MessageBox.Show("Limpie la vista XML antes de modificar clientes de la base de datos.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
             estadoActual = FormEstado.Modificar;
             ActualizarIdioma();
             HabilitarCampos(true);
             textBox1.Enabled = false;
             ConfigurarSeleccionDataGrid();
+            dataGridView1_SelectionChanged(sender, e);
         }
 
         private void button3_Click(object sender, EventArgs e)
         {
+            if (mostrandoDesdeXML)
+            {
+                MessageBox.Show("Limpie la vista XML antes de eliminar clientes de la base de datos.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
             estadoActual = FormEstado.Eliminar;
             ActualizarIdioma();
             HabilitarCampos(false);
@@ -129,20 +141,20 @@ namespace _460ASGUI
             {
                 if (estadoActual == FormEstado.Agregar)
                 {
-                    if (textBox1.Text.Length == 0) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_dni_vacio"));
-                    string dni = textBox1.Text;
+                    string dni = textBox1.Text.Trim();
+                    if (string.IsNullOrWhiteSpace(dni)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_dni_vacio"));
                     if (!Regex.IsMatch(dni, @"^[0-9]{8}$")) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_dni_invalido"));
                     if (bllCliente_460AS.ObtenerClientes_460AS().Any(x => x.DNI_460AS == dni)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_dni_repetido"));
-                    if (textBox2.Text.Length == 0) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_nombre_vacio"));
-                    string nombre = textBox2.Text;
-                    if (textBox3.Text.Length == 0) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_apellido_vacio"));
-                    string apellido = textBox3.Text;
-                    if (textBox4.Text.Length == 0) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_telefono_vacio"));
+                    string nombre = textBox2.Text.Trim();
+                    if (string.IsNullOrWhiteSpace(nombre)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_nombre_vacio"));
+                    string apellido = textBox3.Text.Trim();
+                    if (string.IsNullOrWhiteSpace(apellido)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_apellido_vacio"));
+                    if (string.IsNullOrWhiteSpace(textBox4.Text)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_telefono_vacio"));
                     string tel = Regex.Replace(textBox4.Text, @"\D", "");
-                    if (tel.Length > 8 || tel.Length < 8 || !int.TryParse(tel, out int telefono)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_telefono_invalido"));
+                    if (tel.Length != 8 || !int.TryParse(tel, out int telefono)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_telefono_invalido"));
                     DateTime fechaNacimiento = dateTimePicker1.Value;
-                    if (textBox5.Text.Length == 0) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_pasaporte_vacio"));
-                    string nroPasaporte = textBox5.Text;
+                    string nroPasaporte = textBox5.Text.Trim();
+                    if (string.IsNullOrWhiteSpace(nroPasaporte)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_pasaporte_vacio"));
                     if (!Regex.IsMatch(nroPasaporte, @"^[0-9]{10}$")) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_pasaporte_invalido"));
                     if (bllCliente_460AS.ObtenerClientes_460AS().Any(c => c.NroPasaporte_460AS == Cifrado_460AS.EncriptarPasaporteAES_460AS(nroPasaporte))) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_pasaporte_repetido"));
                     if (fechaNacimiento > DateTime.Now) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_nacimiento_invalido"));
@@ -151,17 +163,22 @@ namespace _460ASGUI
                     if (edad < 18) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_mas18"));
                     bllCliente_460AS.GuardarCliente_460AS(new Cliente_460AS(dni, nombre, apellido, fechaNacimiento, telefono, nroPasaporte));
                     MessageBox.Show(IdiomaManager_460AS.Instancia.Traducir("msg_cliente_registrado"));
+                    textBox1.Clear(); textBox2.Clear(); textBox3.Clear(); textBox4.Clear(); textBox5.Clear();
                 }
                 else if (estadoActual == FormEstado.Modificar)
                 {
+                    if (mostrandoDesdeXML) throw new Exception("Limpie la vista XML antes de modificar clientes.");
                     if (dataGridView1.SelectedRows.Count == 0) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_cliente_vacio"));
-                    var dni = dataGridView1.SelectedRows[0].Cells[0].Value.ToString();
+                    var dni = dataGridView1.SelectedRows[0].Cells[0].Value?.ToString();
                     Cliente_460AS c = bllCliente_460AS.ObtenerClientes_460AS().FirstOrDefault(c => c.DNI_460AS == dni);
-                    if (textBox2.Text.Length == 0) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_nombre_vacio"));
-                    c.Nombre_460AS = textBox2.Text;
-                    if (textBox3.Text.Length == 0) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_apellido_vacio"));
-                    c.Apellido_460AS = textBox3.Text;
-                    if (textBox4.Text.Length == 0) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_telefono_vacio"));
+                    if (c == null) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_cliente_vacio"));
+                    string nombre = textBox2.Text.Trim();
+                    if (string.IsNullOrWhiteSpace(nombre)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_nombre_vacio"));
+                    c.Nombre_460AS = nombre;
+                    string apellido = textBox3.Text.Trim();
+                    if (string.IsNullOrWhiteSpace(apellido)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_apellido_vacio"));
+                    c.Apellido_460AS = apellido;
+                    if (string.IsNullOrWhiteSpace(textBox4.Text)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_telefono_vacio"));
                     string tel = Regex.Replace(textBox4.Text, @"\D", "");
                     if (tel.Length != 8 || !int.TryParse(tel, out int telefono)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_ex_telefono_invalido"));
                     c.Telefono_460AS = telefono;
@@ -171,19 +188,22 @@ namespace _460ASGUI
                     if (fechaNacimiento.Date > DateTime.Today.AddYears(-edad)) edad--;
                     if (edad < 18) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_mas18"));
                     c.FechaNacimiento_460AS = fechaNacimiento;
-                    if (textBox5.Text.Length == 0) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_pasaporte_vacio"));
                     string nroPasaporte = textBox5.Text.Trim();
+                    if (string.IsNullOrWhiteSpace(nroPasaporte)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_pasaporte_vacio"));
                     if (!Regex.IsMatch(nroPasaporte, @"^[0-9]{10}$")) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_pasaporte_invalido"));
                     string pasaporteEncriptado = Cifrado_460AS.EncriptarPasaporteAES_460AS(nroPasaporte);
                     if (bllCliente_460AS.ObtenerClientes_460AS().Any(x => x.DNI_460AS != dni && x.NroPasaporte_460AS == pasaporteEncriptado))
                         throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_pasaporte_repetido"));
                     c.NroPasaporte_460AS = nroPasaporte;
                     bllCliente_460AS.ActualizarCliente_460AS(c);
+                    textBox1.Clear(); textBox2.Clear(); textBox3.Clear(); textBox4.Clear(); textBox5.Clear();
                 }
                 else if (estadoActual == FormEstado.Eliminar)
                 {
+                    if (mostrandoDesdeXML) throw new Exception("Limpie la vista XML antes de eliminar clientes.");
                     if (dataGridView1.SelectedRows.Count == 0) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_cliente_vacio"));
-                    var dni = dataGridView1.SelectedRows[0].Cells[0].Value.ToString();
+                    var dni = dataGridView1.SelectedRows[0].Cells[0].Value?.ToString();
+                    if (string.IsNullOrWhiteSpace(dni)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_cliente_vacio"));
                     bllCliente_460AS.EliminarCliente(dni);
                 }
                 ActualizarClientes();
@@ -236,12 +256,15 @@ namespace _460ASGUI
                 }).ToList();
             }
 
-            dataGridView1.Columns[0].HeaderText = IdiomaManager_460AS.Instancia.Traducir("DNI");
-            dataGridView1.Columns[1].HeaderText = IdiomaManager_460AS.Instancia.Traducir("Nombre");
-            dataGridView1.Columns[2].HeaderText = IdiomaManager_460AS.Instancia.Traducir("Apellido");
-            dataGridView1.Columns[3].HeaderText = IdiomaManager_460AS.Instancia.Traducir("FechaNacimiento");
-            dataGridView1.Columns[4].HeaderText = IdiomaManager_460AS.Instancia.Traducir("Telefono");
-            dataGridView1.Columns[5].HeaderText = IdiomaManager_460AS.Instancia.Traducir("Pasaporte");
+            if (dataGridView1.Columns.Count >= 6)
+            {
+                dataGridView1.Columns[0].HeaderText = IdiomaManager_460AS.Instancia.Traducir("DNI");
+                dataGridView1.Columns[1].HeaderText = IdiomaManager_460AS.Instancia.Traducir("Nombre");
+                dataGridView1.Columns[2].HeaderText = IdiomaManager_460AS.Instancia.Traducir("Apellido");
+                dataGridView1.Columns[3].HeaderText = IdiomaManager_460AS.Instancia.Traducir("FechaNacimiento");
+                dataGridView1.Columns[4].HeaderText = IdiomaManager_460AS.Instancia.Traducir("Telefono");
+                dataGridView1.Columns[5].HeaderText = IdiomaManager_460AS.Instancia.Traducir("Pasaporte");
+            }
             dataGridView1.ClearSelection();
         }
 

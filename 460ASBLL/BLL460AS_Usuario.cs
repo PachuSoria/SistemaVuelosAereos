@@ -71,7 +71,7 @@ namespace _460ASBLL
                 user.Contador_460AS++;
                 user.UltimoIntento_460AS = DateTime.Now;
                 _usuarioDAL.ActualizarUsuario_460AS(user);
-                if (user.Contador_460AS == 3)
+                if (user.Contador_460AS >= 3)
                 {
                     user.Bloqueado_460AS = true;
                     _usuarioDAL.ActualizarUsuario_460AS(user);
@@ -87,7 +87,8 @@ namespace _460ASBLL
             {
                 user.Contador_460AS = 0;
                 _usuarioDAL.ActualizarUsuario_460AS(user);
-                user.Rol_460AS = _perfilDAL.ObtenerPorCodigo_460AS(user.Rol_460AS.Codigo_460AS);
+                if (user.Rol_460AS != null && !string.IsNullOrWhiteSpace(user.Rol_460AS.Codigo_460AS))
+                    user.Rol_460AS = _perfilDAL.ObtenerPorCodigo_460AS(user.Rol_460AS.Codigo_460AS) ?? user.Rol_460AS;
                 SessionManager_460AS.Instancia.Login_460AS(user);
                 var evOk = Evento_460AS.GenerarEvento_460AS(ultimo, 1, "Usuarios", "Login exitoso");
                 _eventoBLL.GuardarEvento_460AS(evOk);
@@ -134,9 +135,10 @@ namespace _460ASBLL
         {
             _usuarioDAL.DesbloquearUsuario_460AS(usuario);
             usuario.Bloqueado_460AS = false;
-            string dni = usuario.DNI_460AS.ToString();
-            string apellido = usuario.Apellido_460AS.ToString();
-            string passwordOriginal = dni.Substring(0, 3) + apellido;
+            string dni = usuario.DNI_460AS ?? string.Empty;
+            string apellido = usuario.Apellido_460AS ?? string.Empty;
+            string dniPrefijo = dni.Length >= 3 ? dni.Substring(0, 3) : dni;
+            string passwordOriginal = dniPrefijo + apellido;
             usuario.Password_460AS = Hashing_460AS.HashearPasswordSHA256_460AS(passwordOriginal);
             usuario.Contador_460AS = 0;
             _usuarioDAL.ActualizarUsuario_460AS(usuario);
@@ -147,15 +149,14 @@ namespace _460ASBLL
         public List<Usuario_460AS> ObtenerUsuarios460AS()
         {
             List<Usuario_460AS> usuarios = new List<Usuario_460AS>();
+            var perfiles = _perfilDAL.ObtenerTodos_460AS();
             foreach (var item in _usuarioDAL.ObtenerUsuarios_460AS())
             {
-                foreach (var i in _perfilDAL.ObtenerTodos_460AS())
+                var perfil = perfiles.FirstOrDefault(p => p.Codigo_460AS == item.Rol_460AS?.Codigo_460AS);
+                if (perfil != null)
                 {
-                    if (i.Codigo_460AS == item.Rol_460AS.Codigo_460AS)
-                    {
-                        item.Rol_460AS = i;
-                        usuarios.Add(item);
-                    }
+                    item.Rol_460AS = perfil;
+                    usuarios.Add(item);
                 }
             }
             return usuarios;

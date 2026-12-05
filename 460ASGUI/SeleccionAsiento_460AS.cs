@@ -25,6 +25,11 @@ namespace _460ASGUI
             InitializeComponent();
             bllAsiento_460AS = new BLL460AS_Asiento();
             codVueloSeleccionado = codVuelo;
+            dataGridView1.ReadOnly = true;
+            dataGridView1.AllowUserToAddRows = false;
+            dataGridView1.AllowUserToDeleteRows = false;
+            dataGridView1.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dataGridView1.MultiSelect = false;
             radioButton1.Checked = true;
             asientosSeleccionados = new List<Asiento_460AS>();
             IdiomaManager_460AS.Instancia.RegistrarObserver(this);
@@ -35,9 +40,11 @@ namespace _460ASGUI
         {
             try
             {
-                if (dataGridView1.Rows.Count == 0) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_asiento_vacio"));
-                string numAsiento = dataGridView1.SelectedRows[0].Cells[0].Value.ToString();
-                var asiento = asientosDisponibles.FirstOrDefault(a => a.NumAsiento_460AS == numAsiento);
+                if (dataGridView1.Rows.Count == 0 || dataGridView1.SelectedRows.Count == 0) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_asiento_vacio"));
+                string numAsiento = dataGridView1.SelectedRows[0].Cells[0].Value?.ToString();
+                if (string.IsNullOrWhiteSpace(numAsiento)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_asiento_vacio"));
+                var asiento = asientosDisponibles?.FirstOrDefault(a => a.NumAsiento_460AS == numAsiento);
+                if (asiento == null) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_asiento_vacio"));
                 if (!asiento.Disponible_460AS) throw new Exception(string.Format(IdiomaManager_460AS.Instancia.Traducir("msg_asiento_ocupado"), numAsiento));
                 if (asientosSeleccionados.Any(a => a.NumAsiento_460AS == numAsiento)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_asiento_agregado"));
                 asientosSeleccionados.Add(asiento);

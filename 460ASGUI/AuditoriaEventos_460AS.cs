@@ -22,7 +22,11 @@ namespace _460ASGUI
         {
             InitializeComponent();
             _bllEvento = new BLL460AS_Evento();
-            dataGridView1.SelectionMode = DataGridViewSelectionMode.FullRowSelect; dataGridView1.MultiSelect = false; dataGridView1.ReadOnly = true;
+            dataGridView1.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dataGridView1.MultiSelect = false;
+            dataGridView1.ReadOnly = true;
+            dataGridView1.AllowUserToAddRows = false;
+            dataGridView1.AllowUserToDeleteRows = false;
             IdiomaManager_460AS.Instancia.RegistrarObserver(this);
             ActualizarIdioma();
             CargarComboActividades();
@@ -221,6 +225,8 @@ namespace _460ASGUI
             if (comboBox2.SelectedIndex < 0 && comboBox2.Items.Count > 0) comboBox2.SelectedIndex = 0;
             if (comboBox3.SelectedIndex < 0 && comboBox3.Items.Count > 0) comboBox3.SelectedIndex = 0;
             dataGridView1.DataSource = _bllEvento.ObtenerEventosUltimosTresDias_460AS();
+            dataGridView1.ClearSelection();
+            textBox1.Clear();
             dateTimePicker1.Value = DateTime.Today.AddDays(-3);
             dateTimePicker2.Value = DateTime.Today;
         }
@@ -341,17 +347,9 @@ namespace _460ASGUI
             if (dataGridView1.SelectedRows.Count > 0)
             {
                 var fila = dataGridView1.SelectedRows[0];
-
                 string loginUsuario = fila.Cells[0].Value?.ToString();
-
-                var bllUsuario = new BLL460AS_Usuario();
-                var usuario = bllUsuario.ObtenerUsuarios460AS()
-                                        .FirstOrDefault(u => u.Login_460AS == loginUsuario || u.DNI_460AS == loginUsuario);
-
-                if (usuario != null)
-                    textBox1.Text = $"{usuario.Nombre_460AS} {usuario.Apellido_460AS}";
-                else
-                    textBox1.Text = loginUsuario; 
+                if (!string.IsNullOrWhiteSpace(loginUsuario))
+                    textBox1.Text = loginUsuario;
             }
         }
     }

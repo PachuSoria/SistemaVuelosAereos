@@ -30,27 +30,29 @@ namespace _460ASBLL
             Document documento = new Document(PageSize.A4, 40f, 40f, 40f, 40f);
             try
             {
-                PdfWriter.GetInstance(documento, new FileStream(rutaArchivo, FileMode.Create));
-                documento.Open();
-
-                var titulo = new Paragraph("Comprobante de Pago")
+                using (var fs = new FileStream(rutaArchivo, FileMode.Create, FileAccess.Write, FileShare.None))
                 {
-                    Alignment = Element.ALIGN_CENTER,
-                    SpacingAfter = 20f,
-                    Font = FontFactory.GetFont(FontFactory.HELVETICA_BOLD, 18)
-                };
-                documento.Add(titulo);
+                    PdfWriter.GetInstance(documento, fs);
+                    documento.Open();
 
-                documento.Add(new Paragraph($"Código: {comprobante.CodComprobante_460AS}"));
-                documento.Add(new Paragraph($"Fecha: {comprobante.FechaPago_460AS:dd/MM/yyyy HH:mm}"));
-                documento.Add(new Paragraph($"Monto: ${comprobante.Monto_460AS} USD"));
-                documento.Add(new Paragraph($"Tipo de pago: {comprobante.TipoPago_460AS}"));
-                documento.Add(new Paragraph(" "));
+                    var titulo = new Paragraph("Comprobante de Pago")
+                    {
+                        Alignment = Element.ALIGN_CENTER,
+                        SpacingAfter = 20f,
+                        Font = FontFactory.GetFont(FontFactory.HELVETICA_BOLD, 18)
+                    };
+                    documento.Add(titulo);
 
-                documento.Add(new Paragraph($"Reserva: {comprobante.Reserva_460AS.CodReserva_460AS}"));
+                    documento.Add(new Paragraph($"Código: {comprobante.CodComprobante_460AS}"));
+                    documento.Add(new Paragraph($"Fecha: {comprobante.FechaPago_460AS:dd/MM/yyyy HH:mm}"));
+                    documento.Add(new Paragraph($"Monto: ${comprobante.Monto_460AS} USD"));
+                    documento.Add(new Paragraph($"Tipo de pago: {comprobante.TipoPago_460AS}"));
+                    documento.Add(new Paragraph(" "));
 
+                    documento.Add(new Paragraph($"Reserva: {comprobante.Reserva_460AS?.CodReserva_460AS ?? "-"}"));
 
-                documento.Close();
+                    documento.Close();
+                }
                 return rutaArchivo;
             }
             catch (Exception)
@@ -78,45 +80,48 @@ namespace _460ASBLL
             Document documento = new Document(PageSize.A4, 40f, 40f, 40f, 40f);
             try
             {
-                PdfWriter.GetInstance(documento, new FileStream(rutaArchivo, FileMode.Create));
-                documento.Open();
-
-                var titulo = new Paragraph("Comprobante de Servicios Adicionales")
+                using (var fs = new FileStream(rutaArchivo, FileMode.Create, FileAccess.Write, FileShare.None))
                 {
-                    Alignment = Element.ALIGN_CENTER,
-                    SpacingAfter = 20f,
-                    Font = FontFactory.GetFont(FontFactory.HELVETICA_BOLD, 18)
-                };
-                documento.Add(titulo);
+                    PdfWriter.GetInstance(documento, fs);
+                    documento.Open();
 
-                documento.Add(new Paragraph($"Código de Pago: {pago.CodPago_460AS}"));
-                documento.Add(new Paragraph($"Fecha: {pago.FechaPago_460AS:dd/MM/yyyy HH:mm}"));
-                documento.Add(new Paragraph($"Monto Total: ${pago.Monto_460AS} USD"));
-                documento.Add(new Paragraph($"Tipo de Pago: {pago.TipoPago_460AS}"));
-                documento.Add(new Paragraph(" "));
-
-                if (pago.Reserva_460AS != null)
-                    documento.Add(new Paragraph($"Reserva Asociada: {pago.Reserva_460AS.CodReserva_460AS}"));
-
-                if (pago.Reserva_460AS?.Cliente_460AS != null)
-                    documento.Add(new Paragraph($"Cliente DNI: {pago.Reserva_460AS.Cliente_460AS.DNI_460AS}"));
-
-                documento.Add(new Paragraph(" "));
-                documento.Add(new Paragraph("Servicios Adicionales Pagados:", FontFactory.GetFont(FontFactory.HELVETICA_BOLD, 12)));
-
-                if (pago.ServiciosPagados != null && pago.ServiciosPagados.Count > 0)
-                {
-                    foreach (var s in pago.ServiciosPagados)
+                    var titulo = new Paragraph("Comprobante de Servicios Adicionales")
                     {
-                        documento.Add(new Paragraph($"-{s.Descripcion_460AS} (${s.Precio_460AS})"));
-                    }
-                }
-                else
-                {
-                    documento.Add(new Paragraph("No hay servicios asociados."));
-                }
+                        Alignment = Element.ALIGN_CENTER,
+                        SpacingAfter = 20f,
+                        Font = FontFactory.GetFont(FontFactory.HELVETICA_BOLD, 18)
+                    };
+                    documento.Add(titulo);
 
-                documento.Close();
+                    documento.Add(new Paragraph($"Código de Pago: {pago.CodPago_460AS}"));
+                    documento.Add(new Paragraph($"Fecha: {pago.FechaPago_460AS:dd/MM/yyyy HH:mm}"));
+                    documento.Add(new Paragraph($"Monto Total: ${pago.Monto_460AS} USD"));
+                    documento.Add(new Paragraph($"Tipo de Pago: {pago.TipoPago_460AS}"));
+                    documento.Add(new Paragraph(" "));
+
+                    if (pago.Reserva_460AS != null)
+                        documento.Add(new Paragraph($"Reserva Asociada: {pago.Reserva_460AS.CodReserva_460AS}"));
+
+                    if (pago.Reserva_460AS?.Cliente_460AS != null)
+                        documento.Add(new Paragraph($"Cliente DNI: {pago.Reserva_460AS.Cliente_460AS.DNI_460AS}"));
+
+                    documento.Add(new Paragraph(" "));
+                    documento.Add(new Paragraph("Servicios Adicionales Pagados:", FontFactory.GetFont(FontFactory.HELVETICA_BOLD, 12)));
+
+                    if (pago.ServiciosPagados != null && pago.ServiciosPagados.Count > 0)
+                    {
+                        foreach (var s in pago.ServiciosPagados)
+                        {
+                            documento.Add(new Paragraph($"-{s.Descripcion_460AS} (${s.Precio_460AS})"));
+                        }
+                    }
+                    else
+                    {
+                        documento.Add(new Paragraph("No hay servicios asociados."));
+                    }
+
+                    documento.Close();
+                }
                 return rutaArchivo;
             }
             catch (Exception)

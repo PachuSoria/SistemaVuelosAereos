@@ -27,6 +27,13 @@ namespace _460ASServicios.Observer
 
         public void CargarIdioma(string idioma)
         {
+            if (string.IsNullOrWhiteSpace(idioma))
+                idioma = "español";
+
+            idioma = idioma.Trim().ToLowerInvariant();
+            if (idioma == "espanol") idioma = "español";
+            else if (idioma == "inglés") idioma = "ingles";
+
             string ruta = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Observer", "Idiomas", idioma + ".json");
             if (!File.Exists(ruta)) throw new Exception($"El archivo de idioma {idioma}.json no fue encontrado");
             string json = File.ReadAllText(ruta);
@@ -53,7 +60,15 @@ namespace _460ASServicios.Observer
 
         public void NotificarObservers()
         {
-            foreach (var observer in observers) observer.ActualizarIdioma();
+            foreach (var observer in observers.ToList())
+            {
+                if (observer is System.Windows.Forms.Control ctrl && ctrl.IsDisposed)
+                {
+                    observers.Remove(observer);
+                    continue;
+                }
+                observer.ActualizarIdioma();
+            }
         }
     }
 }

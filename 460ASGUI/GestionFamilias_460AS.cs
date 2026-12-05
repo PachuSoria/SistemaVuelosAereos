@@ -78,12 +78,15 @@ namespace _460ASGUI
         {
             try
             {
-                string codigo = textBox1.Text.Trim();
-                if (!Regex.IsMatch(codigo, @"^[A-Z]{3}[0-9]{2}")) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_codigo_familia_invalido"));
+                string codigo = textBox1.Text.Trim().ToUpper();
+                if (!Regex.IsMatch(codigo, @"^[A-Z]{3}[0-9]{2}$")) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_codigo_familia_invalido"));
                 string nombre = textBox2.Text.Trim();
+                if (string.IsNullOrWhiteSpace(nombre)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_nombre_familia_vacio"));
 
                 var familia = new Familia_460AS { Codigo_460AS = codigo, Nombre_460AS = nombre };
                 bllFamilia.GuardarFamilia_460AS(familia);
+                textBox1.Clear();
+                textBox2.Clear();
 
                 CargarFormulario();
             }
@@ -100,8 +103,8 @@ namespace _460ASGUI
                 if (treeView1.SelectedNode == null || !(treeView1.SelectedNode.Tag is Familia_460AS familia))
                     throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_familia_seleccionar_para_asignar_permiso"));
 
-                var permiso = (Permiso_460AS)listBox1.SelectedItem;
-                if (permiso == null) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_permiso_seleccionar_valido"));
+                if (listBox1.SelectedItem is not Permiso_460AS permiso)
+                    throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_permiso_seleccionar_valido"));
                 var permisosHeredados = bllFamilia.ObtenerPermisosHeredados_460AS(familia.Codigo_460AS);
                 if (permisosHeredados.Any(p => p.Codigo_460AS == permiso.Codigo_460AS))
                 {
@@ -130,6 +133,8 @@ namespace _460ASGUI
                     throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_familia_seleccionar_hija_previa"));
 
                 bllFamilia.AsignarFamiliaHija_460AS(padre, familiaSeleccionada);
+                familiaSeleccionada = null;
+                label6.Text = string.Empty;
 
                 CargarFormulario();
             }
@@ -173,6 +178,8 @@ namespace _460ASGUI
 
                 var padre = treeView1.SelectedNode.Parent.Tag as Familia_460AS;
                 var hijo = treeView1.SelectedNode.Tag;
+                if (padre == null || hijo == null)
+                    throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_nodo_hijo_seleccionar"));
 
                 bllFamilia.EliminarHijo_460AS(padre, hijo);
                 CargarFormulario();

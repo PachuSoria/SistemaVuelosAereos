@@ -14,6 +14,9 @@ namespace _460ASServicios
 
         public static string EncriptarPasaporteAES_460AS(string nroPasaporte)
         {
+            if (string.IsNullOrEmpty(nroPasaporte))
+                return string.Empty;
+
             using (Aes aes = Aes.Create())
             {
                 aes.Key = Encoding.UTF8.GetBytes(aesKey);
@@ -29,16 +32,30 @@ namespace _460ASServicios
 
         public static string DesencriptarPasaporteAES_460AS(string pasaporteCifrado)
         {
-            using (Aes aes = Aes.Create())
+            if (string.IsNullOrWhiteSpace(pasaporteCifrado))
+                return string.Empty;
+
+            try
             {
-                aes.Key = Encoding.UTF8.GetBytes(aesKey);
-                aes.IV = Encoding.UTF8.GetBytes(aesIV);
+                using (Aes aes = Aes.Create())
+                {
+                    aes.Key = Encoding.UTF8.GetBytes(aesKey);
+                    aes.IV = Encoding.UTF8.GetBytes(aesIV);
 
-                ICryptoTransform decryptor = aes.CreateDecryptor();
-                byte[] inputBytes = Convert.FromBase64String(pasaporteCifrado);
-                byte[] decryptedBytes = decryptor.TransformFinalBlock(inputBytes, 0, inputBytes.Length);
+                    ICryptoTransform decryptor = aes.CreateDecryptor();
+                    byte[] inputBytes = Convert.FromBase64String(pasaporteCifrado);
+                    byte[] decryptedBytes = decryptor.TransformFinalBlock(inputBytes, 0, inputBytes.Length);
 
-                return Encoding.UTF8.GetString(decryptedBytes);
+                    return Encoding.UTF8.GetString(decryptedBytes);
+                }
+            }
+            catch (FormatException)
+            {
+                return pasaporteCifrado;
+            }
+            catch (CryptographicException)
+            {
+                return pasaporteCifrado;
             }
         }
     }

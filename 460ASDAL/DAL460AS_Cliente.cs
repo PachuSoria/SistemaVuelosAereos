@@ -103,5 +103,19 @@ namespace _460ASDAL
                 }
             }
         }
+
+        public bool ExisteDNI_460AS(string dni)
+        {
+            string consulta = "SELECT COUNT(*) FROM CLIENTE_460AS WHERE DNI_460AS = @DNI_460AS";
+            using (SqlConnection conexion = new SqlConnection(cx))
+            {
+                conexion.Open();
+                using (SqlCommand comando = new SqlCommand(consulta, conexion))
+                {
+                    comando.Parameters.AddWithValue("@DNI_460AS", dni);
+                    return (int)comando.ExecuteScalar() > 0;
+                }
+            }
+        }
     }
 }

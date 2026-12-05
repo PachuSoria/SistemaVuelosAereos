@@ -23,7 +23,13 @@ namespace _460ASGUI
             IdiomaManager_460AS.Instancia.RegistrarObserver(this);
             ActualizarIdioma();
             CargarBitacora();
-            dataGridView1.SelectionMode = DataGridViewSelectionMode.FullRowSelect; dataGridView1.MultiSelect = false; dataGridView1.ReadOnly = true;
+            dataGridView1.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dataGridView1.MultiSelect = false;
+            dataGridView1.ReadOnly = true;
+            dataGridView1.AllowUserToAddRows = false;
+            dataGridView1.AllowUserToDeleteRows = false;
+            dateTimePicker1.Checked = false;
+            dateTimePicker2.Checked = false;
         }
 
         private void CargarBitacora()
@@ -106,7 +112,7 @@ namespace _460ASGUI
                     MessageBox.Show(IdiomaManager_460AS.Instancia.Traducir("msg_selec_inicio"));
                     return;
                 }
-                if (dateTimePicker1.Value.Date > dateTimePicker2.Value.Date)
+                if (fechaInicioMarcada && fechaFinMarcada && dateTimePicker1.Value.Date > dateTimePicker2.Value.Date)
                 {
                     MessageBox.Show(IdiomaManager_460AS.Instancia.Traducir("msg_fechas_error"),
                                     IdiomaManager_460AS.Instancia.Traducir("msg_fechas_invalido"),
@@ -185,10 +191,15 @@ namespace _460ASGUI
                 
                 var fila = dataGridView1.SelectedRows[0];
 
-                string dni = fila.Cells["DNI_460AS"].Value.ToString();
+                string dni = fila.Cells["DNI_460AS"].Value?.ToString();
+                if (string.IsNullOrWhiteSpace(dni) || fila.Cells["FechaCambio_460AS"].Value == null)
+                {
+                    MessageBox.Show(IdiomaManager_460AS.Instancia.Traducir("msg_activar"));
+                    return;
+                }
                 DateTime fechaCambio = Convert.ToDateTime(fila.Cells["FechaCambio_460AS"].Value);
-                string nombre = fila.Cells["Nombre_460AS"].Value.ToString();
-                string apellido = fila.Cells["Apellido_460AS"].Value.ToString();
+                string nombre = fila.Cells["Nombre_460AS"].Value?.ToString() ?? string.Empty;
+                string apellido = fila.Cells["Apellido_460AS"].Value?.ToString() ?? string.Empty;
                 int activo = Convert.ToInt32(fila.Cells["Activo_460AS"].Value);
                 if (activo == 1)
                 {

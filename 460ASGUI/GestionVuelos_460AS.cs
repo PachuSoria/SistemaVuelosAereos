@@ -23,9 +23,12 @@ namespace _460ASGUI
         public GestionVuelos_460AS()
         {
             InitializeComponent();
-            dataGridView1.SelectionChanged += dataGridView1_SelectionChanged;
             bllVuelo_460AS = new BLL460AS_Vuelo();
-            dataGridView1.SelectionMode = DataGridViewSelectionMode.FullRowSelect; dataGridView1.MultiSelect = false;
+            dataGridView1.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dataGridView1.MultiSelect = false;
+            dataGridView1.ReadOnly = true;
+            dataGridView1.AllowUserToAddRows = false;
+            dataGridView1.AllowUserToDeleteRows = false;
             CargarVuelos();
             IdiomaManager_460AS.Instancia.RegistrarObserver(this);
             ActualizarIdioma();
@@ -52,6 +55,7 @@ namespace _460ASGUI
                 comboBox1.Enabled = true;
                 dateTimePicker1.Enabled = true;
                 dateTimePicker2.Enabled = true;
+                button1.Enabled = false;
                 button2.Enabled = false;
                 button3.Enabled = false;
                 button4.Enabled = true;
@@ -74,9 +78,11 @@ namespace _460ASGUI
                 dateTimePicker1.Enabled = true;
                 dateTimePicker2.Enabled = true;
                 button1.Enabled = false;
+                button2.Enabled = false;
                 button3.Enabled = false;
                 button4.Enabled = true;
                 button5.Enabled = true;
+                dataGridView1_SelectionChanged(sender, e);
             }
             catch (Exception ex)
             {
@@ -92,6 +98,7 @@ namespace _460ASGUI
                 estadoActual = FormEstado.Eliminar;
                 button1.Enabled = false;
                 button2.Enabled = false;
+                button3.Enabled = false;
                 button4.Enabled = true;
                 button5.Enabled = true;
             }
@@ -107,16 +114,16 @@ namespace _460ASGUI
             {
                 if (estadoActual == FormEstado.Agregar)
                 {
-                    if (textBox1.Text.Length == 0) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_codvuelo_vacio"));
-                    string codVuelo = textBox1.Text;
+                    string codVuelo = textBox1.Text.Trim().ToUpper();
+                    if (string.IsNullOrWhiteSpace(codVuelo)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_codvuelo_vacio"));
                     if (!Regex.IsMatch(codVuelo, @"^[A-Za-z]{3}[0-9]{5}$")) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_codvuelo_invalido"));
-                    if (bllVuelo_460AS.ObtenerVuelos_460AS().Any(v => v.CodVuelo_460AS == codVuelo)) throw new Exception(string.Format(IdiomaManager_460AS.Instancia.Traducir("msg_codvuelo_existe"), codVuelo));
-                    if (textBox2.Text.Length == 0) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_aerolinea_vacio"));
-                    string aerolinea = textBox2.Text;
-                    string origen = textBox3.Text;
-                    if (textBox4.Text.Length == 0) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_precio_vacio"));
+                    if (bllVuelo_460AS.ObtenerVuelos_460AS().Any(v => v.CodVuelo_460AS.Equals(codVuelo, StringComparison.OrdinalIgnoreCase))) throw new Exception(string.Format(IdiomaManager_460AS.Instancia.Traducir("msg_codvuelo_existe"), codVuelo));
+                    string aerolinea = textBox2.Text.Trim();
+                    if (string.IsNullOrWhiteSpace(aerolinea)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_aerolinea_vacio"));
+                    string origen = textBox3.Text.Trim();
+                    if (string.IsNullOrWhiteSpace(textBox4.Text)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_precio_vacio"));
                     decimal precio;
-                    if (!decimal.TryParse(textBox4.Text, out precio)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_precio_invalido1"));
+                    if (!decimal.TryParse(textBox4.Text.Trim(), out precio)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_precio_invalido1"));
                     if (precio <= 0) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_precio_invalido2"));
                     if (string.IsNullOrWhiteSpace(comboBox1.Text)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_pais_vacio"));
                     string destino = TraducirAlEspanol(comboBox1.Text);
@@ -131,13 +138,15 @@ namespace _460ASGUI
                 else if (estadoActual == FormEstado.Modificar)
                 {
                     if (dataGridView1.SelectedRows.Count == 0) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_vuelo_vacio"));
-                    var vuelo = dataGridView1.SelectedRows[0].Cells[0].Value.ToString();
+                    var vuelo = dataGridView1.SelectedRows[0].Cells[0].Value?.ToString();
                     Vuelo_460AS v = bllVuelo_460AS.ObtenerVuelos_460AS().FirstOrDefault(v => v.CodVuelo_460AS == vuelo);
-                    if (textBox2.Text.Length == 0) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_aerolinea_vacio"));
-                    v.Aerolinea_460AS = textBox2.Text;
-                    if (textBox4.Text.Length == 0) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_precio_vacio"));
+                    if (v == null) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_vuelo_vacio"));
+                    string aerolinea = textBox2.Text.Trim();
+                    if (string.IsNullOrWhiteSpace(aerolinea)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_aerolinea_vacio"));
+                    v.Aerolinea_460AS = aerolinea;
+                    if (string.IsNullOrWhiteSpace(textBox4.Text)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_precio_vacio"));
                     decimal precio;
-                    if (!decimal.TryParse(textBox4.Text, out precio)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_precio_invalido1"));
+                    if (!decimal.TryParse(textBox4.Text.Trim(), out precio)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_precio_invalido1"));
                     if (precio <= 0) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_precio_invalido2"));
                     v.PrecioVuelo_460AS = precio;
                     v.FechaSalida_460AS = dateTimePicker1.Value;
@@ -151,7 +160,8 @@ namespace _460ASGUI
                 else if (estadoActual == FormEstado.Eliminar)
                 {
                     if (dataGridView1.SelectedRows.Count == 0) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_vuelo_vacio"));
-                    var vuelo = dataGridView1.SelectedRows[0].Cells[0].Value.ToString();
+                    var vuelo = dataGridView1.SelectedRows[0].Cells[0].Value?.ToString();
+                    if (string.IsNullOrWhiteSpace(vuelo)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_vuelo_vacio"));
                     bllVuelo_460AS.EliminarVuelo_460AS(vuelo);
                 }
                 CargarVuelos();
@@ -217,13 +227,16 @@ namespace _460ASGUI
                 Precio = $"${v.PrecioVuelo_460AS} USD"
             }).ToList();
 
-            dataGridView1.Columns[0].HeaderText = IdiomaManager_460AS.Instancia.Traducir("label_codigo");
-            dataGridView1.Columns[1].HeaderText = IdiomaManager_460AS.Instancia.Traducir("label_aerolinea");
-            dataGridView1.Columns[2].HeaderText = IdiomaManager_460AS.Instancia.Traducir("label_origen");
-            dataGridView1.Columns[3].HeaderText = IdiomaManager_460AS.Instancia.Traducir("label_destino");
-            dataGridView1.Columns[4].HeaderText = IdiomaManager_460AS.Instancia.Traducir("label_salida");
-            dataGridView1.Columns[5].HeaderText = IdiomaManager_460AS.Instancia.Traducir("label_llegada");
-            dataGridView1.Columns[6].HeaderText = IdiomaManager_460AS.Instancia.Traducir("label_precio");
+            if (dataGridView1.Columns.Count >= 7)
+            {
+                dataGridView1.Columns[0].HeaderText = IdiomaManager_460AS.Instancia.Traducir("label_codigo");
+                dataGridView1.Columns[1].HeaderText = IdiomaManager_460AS.Instancia.Traducir("label_aerolinea");
+                dataGridView1.Columns[2].HeaderText = IdiomaManager_460AS.Instancia.Traducir("label_origen");
+                dataGridView1.Columns[3].HeaderText = IdiomaManager_460AS.Instancia.Traducir("label_destino");
+                dataGridView1.Columns[4].HeaderText = IdiomaManager_460AS.Instancia.Traducir("label_salida");
+                dataGridView1.Columns[5].HeaderText = IdiomaManager_460AS.Instancia.Traducir("label_llegada");
+                dataGridView1.Columns[6].HeaderText = IdiomaManager_460AS.Instancia.Traducir("label_precio");
+            }
         }
 
         public void ActualizarIdioma()

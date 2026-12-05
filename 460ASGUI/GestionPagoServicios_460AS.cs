@@ -31,7 +31,11 @@ namespace _460ASGUI
             CargarPagosServicios();
             dataGridView1.CellDoubleClick -= dataGridView1_CellDoubleClick;
             dataGridView1.CellDoubleClick += dataGridView1_CellDoubleClick;
-            dataGridView1.SelectionMode = DataGridViewSelectionMode.FullRowSelect; dataGridView1.MultiSelect = false;
+            dataGridView1.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dataGridView1.MultiSelect = false;
+            dataGridView1.ReadOnly = true;
+            dataGridView1.AllowUserToAddRows = false;
+            dataGridView1.AllowUserToDeleteRows = false;
             IdiomaManager_460AS.Instancia.RegistrarObserver(this);
             ActualizarIdioma();
         }
@@ -82,10 +86,13 @@ namespace _460ASGUI
         {
             try
             {
-                if (e.RowIndex < 0 || e.RowIndex >= listaPagos.Count)
+                if (e.RowIndex < 0 || e.RowIndex >= dataGridView1.Rows.Count)
                     return;
 
-                var pago = listaPagos[e.RowIndex];
+                string codPago = dataGridView1.Rows[e.RowIndex].Cells["CodPago"].Value?.ToString();
+                var pago = listaPagos?.FirstOrDefault(p => p.CodPago_460AS == codPago);
+                if (pago == null)
+                    return;
                 string rutaCarpeta = Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
                     "ComprobantesServicios"

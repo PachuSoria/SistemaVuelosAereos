@@ -31,12 +31,21 @@ namespace _460ASGUI
         {
             try
             {
+                string usuario = this.textBox1.Text.Trim();
+                string password = this.textBox2.Text;
+                if (string.IsNullOrWhiteSpace(usuario) || string.IsNullOrEmpty(password))
+                {
+                    MessageBox.Show(IdiomaManager_460AS.Instancia.Traducir("msg_completar_campos"),
+                                    "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
                 //SoundPlayer player = new SoundPlayer(Properties.Resources.clash_royale_startup_sound);
                 //player.Play();
-                var respuesta = bllUsuario_460AS.Login_460AS(this.textBox1.Text, this.textBox2.Text);
+                var respuesta = bllUsuario_460AS.Login_460AS(usuario, password);
                 IdiomaManager_460AS.Instancia.CargarIdioma(SessionManager_460AS.Instancia.Usuario.Idioma_460AS);
-                MenuPrincipal_460AS menu = (MenuPrincipal_460AS)this.MdiParent;
-                menu.ValidarMenuPrincipal_460AS();
+                if (this.MdiParent is MenuPrincipal_460AS menu)
+                    menu.ValidarMenuPrincipal_460AS();
                 this.Close();
             }
             catch (LoginException_460AS ex)

@@ -25,8 +25,16 @@ namespace _460ASGUI
             bllAsiento_460AS = new BLL460AS_Asiento();
             bllVuelo_460AS = new BLL460AS_Vuelo();
             IdiomaManager_460AS.Instancia.RegistrarObserver(this);
-            dataGridView1.SelectionMode = DataGridViewSelectionMode.FullRowSelect; dataGridView1.MultiSelect = false;
-            dataGridView2.SelectionMode = DataGridViewSelectionMode.FullRowSelect; dataGridView2.MultiSelect = false;
+            dataGridView1.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dataGridView1.MultiSelect = false;
+            dataGridView1.ReadOnly = true;
+            dataGridView1.AllowUserToAddRows = false;
+            dataGridView1.AllowUserToDeleteRows = false;
+            dataGridView2.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            dataGridView2.MultiSelect = false;
+            dataGridView2.ReadOnly = true;
+            dataGridView2.AllowUserToAddRows = false;
+            dataGridView2.AllowUserToDeleteRows = false;
             label5.Text = "Modo Consulta";
             ActualizarIdioma();
             CargarVuelos();
@@ -43,10 +51,11 @@ namespace _460ASGUI
         {
             try
             {
-                label5.Text = "Modo Agregar";
+                label5.Text = IdiomaManager_460AS.Instancia.Traducir("modo_añadir");
                 estadoActual = FormEstado.Agregar;
                 textBox1.Enabled = true;
                 comboBox1.Enabled = true;
+                button1.Enabled = false;
                 button2.Enabled = false;
                 button3.Enabled = true;
                 button4.Enabled = true;
@@ -61,9 +70,10 @@ namespace _460ASGUI
         {
             try
             {
-                label5.Text = "Modo Eliminar";
+                label5.Text = IdiomaManager_460AS.Instancia.Traducir("modo_eliminar");
                 estadoActual = FormEstado.Eliminar;
                 button1.Enabled = false;
+                button2.Enabled = false;
                 button3.Enabled = true;
                 button4.Enabled = true;
             }
@@ -80,25 +90,32 @@ namespace _460ASGUI
                 if (estadoActual == FormEstado.Agregar)
                 {
                     if (dataGridView1.SelectedRows.Count == 0) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_vuelo_vacio"));
-                    var vuelo = dataGridView1.SelectedRows[0].Cells[0].Value.ToString();
+                    var vuelo = dataGridView1.SelectedRows[0].Cells[0].Value?.ToString();
+                    if (string.IsNullOrWhiteSpace(vuelo)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_vuelo_vacio"));
                     var asientos = bllAsiento_460AS.ObtenerAsientos_460AS(vuelo);
-                    if (textBox1.Text.Length == 0) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_asiento_vacio"));
-                    string numAsiento = textBox1.Text;
-                    if (asientos.Any(a => a.NumAsiento_460AS == numAsiento)) throw new Exception(string.Format(IdiomaManager_460AS.Instancia.Traducir("msg_nro_asiento_existe"), numAsiento));
+                    string numAsiento = textBox1.Text.Trim().ToUpper();
+                    if (string.IsNullOrWhiteSpace(numAsiento)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_asiento_vacio"));
+                    if (asientos.Any(a => a.NumAsiento_460AS.Equals(numAsiento, StringComparison.OrdinalIgnoreCase))) throw new Exception(string.Format(IdiomaManager_460AS.Instancia.Traducir("msg_nro_asiento_existe"), numAsiento));
                     if (!Regex.IsMatch(numAsiento, @"^[A-Za-z]{1}[0-9]{3}$")) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_nro_asiento_invalido"));
                     if (string.IsNullOrWhiteSpace(comboBox1.Text)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_tipo_asiento_vacio"));
                     TipoAsiento_460AS tipo = (TipoAsiento_460AS)Enum.Parse(typeof(TipoAsiento_460AS), comboBox1.Text);
                     var nuevoAsiento = new Asiento_460AS(numAsiento, vuelo, true, tipo, null);
                     bllAsiento_460AS.AgregarAsiento_460AS(nuevoAsiento);
                     textBox1.Clear();
+                    CargarAsientos(vuelo);
+                    return;
                 }
                 else if (estadoActual == FormEstado.Eliminar)
                 {
                     if (dataGridView1.SelectedRows.Count == 0) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_vuelo_vacio"));
-                    var vuelo = dataGridView1.SelectedRows[0].Cells[0].Value.ToString();
+                    var vuelo = dataGridView1.SelectedRows[0].Cells[0].Value?.ToString();
+                    if (string.IsNullOrWhiteSpace(vuelo)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_vuelo_vacio"));
                     if (dataGridView2.SelectedRows.Count == 0) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_asiento_vacio"));
-                    var asiento = dataGridView2.SelectedRows[0].Cells[0].Value.ToString();
+                    var asiento = dataGridView2.SelectedRows[0].Cells[0].Value?.ToString();
+                    if (string.IsNullOrWhiteSpace(asiento)) throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_asiento_vacio"));
                     bllAsiento_460AS.EliminarAsiento(asiento, vuelo);
+                    CargarAsientos(vuelo);
+                    return;
                 }
                 CargarVuelos();
             }
@@ -118,8 +135,9 @@ namespace _460ASGUI
         {
             try
             {
-                label5.Text = "Modo Consulta";
+                label5.Text = IdiomaManager_460AS.Instancia.Traducir("modo_consulta");
                 estadoActual = FormEstado.Consulta;
+                textBox1.Clear();
                 textBox1.Enabled = false;
                 comboBox1.Enabled = false;
                 button1.Enabled = true;
@@ -137,8 +155,13 @@ namespace _460ASGUI
         {
             if (dataGridView1.SelectedRows.Count > 0)
             {
-                string codVuelo = dataGridView1.SelectedRows[0].Cells[0].Value.ToString();
-                CargarAsientos(codVuelo);
+                string codVuelo = dataGridView1.SelectedRows[0].Cells[0].Value?.ToString();
+                if (!string.IsNullOrWhiteSpace(codVuelo))
+                    CargarAsientos(codVuelo);
+            }
+            else
+            {
+                dataGridView2.DataSource = null;
             }
         }
 

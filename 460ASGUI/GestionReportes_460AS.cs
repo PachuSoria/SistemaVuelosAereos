@@ -50,7 +50,7 @@ namespace _460ASGUI
             dataGridView1.DataSource = listaComprobantes.Select(c => new
             {
                 CodComprobante = c.CodComprobante_460AS,
-                CodReserva = c.Reserva_460AS.CodReserva_460AS,
+                CodReserva = c.Reserva_460AS?.CodReserva_460AS ?? "-",
                 Monto = c.Monto_460AS,
                 TipoPago = c.TipoPago_460AS,
                 FechaPago = c.FechaPago_460AS.ToString("dd/MM/yyyy HH:mm")
@@ -60,13 +60,22 @@ namespace _460ASGUI
             dataGridView1.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dataGridView1.MultiSelect = false;
             dataGridView1.ReadOnly = true;
+            dataGridView1.AllowUserToAddRows = false;
+            dataGridView1.AllowUserToDeleteRows = false;
         }
 
         private void dataGridView1_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
         {
-            if (e.RowIndex >= 0 && e.RowIndex < listaComprobantes.Count)
+            try
             {
-                var comprobante = listaComprobantes[e.RowIndex];
+                if (e.RowIndex < 0 || e.RowIndex >= dataGridView1.Rows.Count)
+                    return;
+
+                string codComprobante = dataGridView1.Rows[e.RowIndex].Cells["CodComprobante"].Value?.ToString();
+                var comprobante = listaComprobantes?.FirstOrDefault(c => c.CodComprobante_460AS == codComprobante);
+                if (comprobante == null)
+                    return;
+
                 string rutaCarpeta = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Comprobantes");
                 string rutaArchivo = Path.Combine(rutaCarpeta, $"Comprobante_{comprobante.CodComprobante_460AS}.pdf");
 
@@ -89,13 +98,17 @@ namespace _460ASGUI
                         {
                             File.Delete(rutaArchivo);
                         }
-                        catch {  }
+                        catch { }
                     });
                 }
                 else
                 {
                     MessageBox.Show(IdiomaManager_460AS.Instancia.Traducir("msg_no_pdf"));
                 }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error al abrir el comprobante: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
     }

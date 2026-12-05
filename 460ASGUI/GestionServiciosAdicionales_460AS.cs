@@ -33,6 +33,9 @@ namespace _460ASGUI
             bllCliente = new BLL460AS_Cliente();
             bllReserva = new BLL460AS_Reserva();
             dataGridView1.Enabled = false;
+            dataGridView1.ReadOnly = true;
+            dataGridView1.AllowUserToAddRows = false;
+            dataGridView1.AllowUserToDeleteRows = false;
             comboBox1.Enabled = false;
             button2.Enabled = false;
             button3.Enabled = false;
@@ -181,6 +184,9 @@ namespace _460ASGUI
         {
             try
             {
+                if (reservaSeleccionada == null || reservaSeleccionada.Vuelo_460AS == null)
+                    throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_reserva_error"));
+
                 if (comboBox1.SelectedValue == null)
                     throw new Exception(IdiomaManager_460AS.Instancia.Traducir("msg_selec_servicio"));
 
@@ -395,9 +401,18 @@ namespace _460ASGUI
         {
             try
             {
-                if (dataGridView1.SelectedRows.Count == 0) return;
+                if (clienteActual == null || dataGridView1.SelectedRows.Count == 0) return;
 
-                string codReserva = dataGridView1.SelectedRows[0].Cells["Codigo"].Value.ToString();
+                string codReserva = dataGridView1.SelectedRows[0].Cells["Codigo"].Value?.ToString();
+                if (string.IsNullOrWhiteSpace(codReserva)) return;
+
+                if (reservaSeleccionada != null && reservaSeleccionada.CodReserva_460AS != codReserva)
+                {
+                    serviciosAgregados.Clear();
+                    serviciosParaGuardar.Clear();
+                    ActualizarResumen();
+                }
+
                 reservaSeleccionada = bllReserva.ObtenerReservasCliente_460AS(clienteActual.DNI_460AS)
                                                 .FirstOrDefault(r => r.CodReserva_460AS == codReserva);
 
