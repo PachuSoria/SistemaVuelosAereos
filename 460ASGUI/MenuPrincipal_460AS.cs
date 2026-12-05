@@ -115,17 +115,28 @@ namespace _460ASGUI
 
                 var perfilActual = SessionManager_460AS.Instancia.Usuario.Rol_460AS;
 
-                if (perfilActual.Codigo_460AS == "SUPERADMIN")
+                if (perfilActual != null && string.Equals(perfilActual.Codigo_460AS, "SUPERADMIN", StringComparison.OrdinalIgnoreCase))
                 {
                     administradorToolStripMenuItem.Visible = true;
-                    maestroToolStripMenuItem.Visible = true;
-                    reservasToolStripMenuItem.Visible = true;
-                    reportesToolStripMenuItem.Visible = true;
-                    backupYRestoreToolStripMenuItem.Visible = true;
+                    gestionarUsuariosToolStripMenuItem.Visible = true;
+                    gestionarPerfilesToolStripMenuItem.Visible = true;
+                    gestionarFamiliasToolStripMenuItem.Visible = true;
                     auditarEventosToolStripMenuItem.Visible = true;
-                    serviciosAdicionalesToolStripMenuItem.Visible = true;
+                    backupYRestoreToolStripMenuItem.Visible = true;
+
+                    maestroToolStripMenuItem.Visible = true;
+                    gestionarVuelosToolStripMenuItem.Visible = true;
+                    gestionarAsientosToolStripMenuItem.Visible = true;
+                    gestionarClientesToolStripMenuItem.Visible = true;
                     auditoriaDeCambiosToolStripMenuItem.Visible = true;
+
+                    reservasToolStripMenuItem.Visible = true;
                     registrarReservaToolStripMenuItem.Visible = true;
+                    serviciosAdicionalesToolStripMenuItem.Visible = true;
+
+                    reportesToolStripMenuItem.Visible = true;
+                    verComprobantesToolStripMenuItem.Visible = true;
+                    comprobantesServiciosToolStripMenuItem.Visible = true;
                 }
                 else
                 {
@@ -333,7 +344,7 @@ namespace _460ASGUI
                 if (!string.IsNullOrEmpty(rol))
                 {
                     string rolTraducido = IdiomaManager_460AS.Instancia.Traducir(rol);
-                    toolStripStatusLabel1.Text = rolTraducido;
+                    toolStripStatusLabel1.Text = rolTraducido == $"[{rol}]" ? rol : rolTraducido;
                 }
                 else
                 {

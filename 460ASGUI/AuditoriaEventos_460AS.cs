@@ -27,6 +27,9 @@ namespace _460ASGUI
             dataGridView1.ReadOnly = true;
             dataGridView1.AllowUserToAddRows = false;
             dataGridView1.AllowUserToDeleteRows = false;
+            dataGridView1.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dataGridView1.DataBindingComplete += (s, e) => dataGridView1.ClearSelection();
+            dataGridView1.CellClick += dataGridView1_CellClick;
             IdiomaManager_460AS.Instancia.RegistrarObserver(this);
             ActualizarIdioma();
             CargarComboActividades();
@@ -344,10 +347,13 @@ namespace _460ASGUI
 
         private void dataGridView1_SelectionChanged(object sender, EventArgs e)
         {
-            if (dataGridView1.SelectedRows.Count > 0)
+        }
+
+        private void dataGridView1_CellClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex >= 0 && e.RowIndex < dataGridView1.Rows.Count)
             {
-                var fila = dataGridView1.SelectedRows[0];
-                string loginUsuario = fila.Cells[0].Value?.ToString();
+                string loginUsuario = dataGridView1.Rows[e.RowIndex].Cells[0].Value?.ToString();
                 if (!string.IsNullOrWhiteSpace(loginUsuario))
                     textBox1.Text = loginUsuario;
             }
