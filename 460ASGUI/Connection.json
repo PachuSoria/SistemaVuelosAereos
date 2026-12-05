@@ -1,0 +1,3 @@
+{
+  "ConnectionString": "Data Source=.;Initial Catalog=Vuelos Aereos;Integrated Security=True;TrustServerCertificate=True;"
+}
